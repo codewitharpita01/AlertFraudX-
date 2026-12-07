@@ -1,0 +1,63 @@
+{
+  "messages": {
+    "total": 3910,
+    "splits": {
+      "train": 2699,
+      "val": 465,
+      "test": 746
+    },
+    "by_class": {
+      "legitimate": 1263,
+      "fake_job": 953,
+      "phishing_url": 832,
+      "scholarship_govt": 433,
+      "task_scam": 429
+    },
+    "train_by_class": {
+      "legitimate": 858,
+      "fake_job": 663,
+      "phishing_url": 579,
+      "scholarship_govt": 302,
+      "task_scam": 297
+    },
+    "val_by_class": {
+      "legitimate": 172,
+      "phishing_url": 104,
+      "fake_job": 101,
+      "task_scam": 45,
+      "scholarship_govt": 43
+    },
+    "test_by_class": {
+      "legitimate": 233,
+      "fake_job": 189,
+      "phishing_url": 149,
+      "scholarship_govt": 88,
+      "task_scam": 87
+    },
+    "by_source": {
+      "synthetic_augmented": 2456,
+      "uci_sms_spam": 842,
+      "emscad_fake_jobs": 612
+    },
+    "synthetic_ratio": 0.6281,
+    "cross_split_overlap": 0
+  },
+  "urls": {
+    "total": 7508,
+    "splits": {
+      "train": 5255,
+      "val": 1126,
+      "test": 1127
+    },
+    "by_label": {
+      "1": 3862,
+      "0": 3646
+    },
+    "by_source": {
+      "public_malicious_urls": 6972,
+      "openphish_feed": 300,
+      "curated_trusted_urls": 146,
+      "synthetic_indian_phish": 90
+    }
+  }
+}

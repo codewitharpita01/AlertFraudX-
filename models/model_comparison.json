@@ -1,0 +1,888 @@
+{
+  "best_text_model": "Multinomial Naive Bayes",
+  "why_suitable": "Multinomial Naive Bayes achieved the strongest generalization across unseen scam templates (high Macro-F1 and Scam Recall). By combining word + character n-gram TF-IDF likelihoods with smoothing, it handles typos and Hinglish variations reliably, runs in milliseconds, and exposes exact per-token log-likelihood weights for transparent explainability.",
+  "classes": [
+    "fake_job",
+    "legitimate",
+    "phishing_url",
+    "scholarship_govt",
+    "task_scam"
+  ],
+  "comparison_table": [
+    {
+      "model": "Logistic Regression",
+      "val_f1_macro": 0.7109,
+      "val_scam_recall": 0.7009,
+      "test_accuracy": 0.8592,
+      "test_f1_macro": 0.8273,
+      "test_scam_recall": 0.7693,
+      "test_roc_auc": 0.9864,
+      "test_pr_auc": 0.9569
+    },
+    {
+      "model": "Linear SVM (Calibrated)",
+      "val_f1_macro": 0.6284,
+      "val_scam_recall": 0.6289,
+      "test_accuracy": 0.7587,
+      "test_f1_macro": 0.6541,
+      "test_scam_recall": 0.5853,
+      "test_roc_auc": 0.9773,
+      "test_pr_auc": 0.9422
+    },
+    {
+      "model": "Multinomial Naive Bayes",
+      "val_f1_macro": 0.9147,
+      "val_scam_recall": 0.9355,
+      "test_accuracy": 0.8351,
+      "test_f1_macro": 0.8283,
+      "test_scam_recall": 0.8255,
+      "test_roc_auc": 0.9812,
+      "test_pr_auc": 0.9092
+    },
+    {
+      "model": "Random Forest",
+      "val_f1_macro": 0.8855,
+      "val_scam_recall": 0.9101,
+      "test_accuracy": 0.7158,
+      "test_f1_macro": 0.6523,
+      "test_scam_recall": 0.6104,
+      "test_roc_auc": 0.9803,
+      "test_pr_auc": 0.9479
+    }
+  ],
+  "detailed_results": {
+    "Logistic Regression": {
+      "val": {
+        "accuracy": 0.8258,
+        "f1_macro": 0.7109,
+        "scam_mean_recall": 0.7009,
+        "legitimate_precision": 0.8864,
+        "legitimate_recall": 0.907,
+        "roc_auc_macro": 0.9745,
+        "pr_auc_macro": 0.932,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.6099290780141844,
+            "recall": 0.8514851485148515,
+            "f1-score": 0.7107438016528925,
+            "support": 101.0
+          },
+          "legitimate": {
+            "precision": 0.8863636363636364,
+            "recall": 0.9069767441860465,
+            "f1-score": 0.896551724137931,
+            "support": 172.0
+          },
+          "phishing_url": {
+            "precision": 0.9428571428571428,
+            "recall": 0.9519230769230769,
+            "f1-score": 0.9473684210526315,
+            "support": 104.0
+          },
+          "scholarship_govt": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 43.0
+          },
+          "task_scam": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 45.0
+          },
+          "accuracy": 0.8258064516129032,
+          "macro avg": {
+            "precision": 0.6878299714469926,
+            "recall": 0.742076993924795,
+            "f1-score": 0.710932789368691,
+            "support": 465.0
+          },
+          "weighted avg": {
+            "precision": 0.7636871509486473,
+            "recall": 0.8258064516129032,
+            "f1-score": 0.7903620135658924,
+            "support": 465.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            86,
+            15,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            156,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            99,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            43,
+            0
+          ],
+          [
+            45,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.8592,
+        "f1_macro": 0.8273,
+        "scam_mean_recall": 0.7693,
+        "legitimate_precision": 0.9167,
+        "legitimate_recall": 0.9442,
+        "roc_auc_macro": 0.9864,
+        "pr_auc_macro": 0.9569,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.7435897435897436,
+            "recall": 0.9206349206349206,
+            "f1-score": 0.8226950354609929,
+            "support": 189.0
+          },
+          "legitimate": {
+            "precision": 0.9166666666666666,
+            "recall": 0.944206008583691,
+            "f1-score": 0.9302325581395349,
+            "support": 233.0
+          },
+          "phishing_url": {
+            "precision": 0.8650306748466258,
+            "recall": 0.9463087248322147,
+            "f1-score": 0.9038461538461539,
+            "support": 149.0
+          },
+          "scholarship_govt": {
+            "precision": 0.9545454545454546,
+            "recall": 0.7159090909090909,
+            "f1-score": 0.8181818181818182,
+            "support": 88.0
+          },
+          "task_scam": {
+            "precision": 1.0,
+            "recall": 0.4942528735632184,
+            "f1-score": 0.6615384615384615,
+            "support": 87.0
+          },
+          "accuracy": 0.8592493297587132,
+          "macro avg": {
+            "precision": 0.8959665079296981,
+            "recall": 0.8042623237046271,
+            "f1-score": 0.8272988054333924,
+            "support": 746.0
+          },
+          "weighted avg": {
+            "precision": 0.8766908383698957,
+            "recall": 0.8592493297587132,
+            "f1-score": 0.8531641700074564,
+            "support": 746.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            174,
+            15,
+            0,
+            0,
+            0
+          ],
+          [
+            11,
+            220,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            141,
+            3,
+            0
+          ],
+          [
+            5,
+            0,
+            20,
+            63,
+            0
+          ],
+          [
+            44,
+            0,
+            0,
+            0,
+            43
+          ]
+        ]
+      },
+      "selection_score": 0.7064
+    },
+    "Linear SVM (Calibrated)": {
+      "val": {
+        "accuracy": 0.7161,
+        "f1_macro": 0.6284,
+        "scam_mean_recall": 0.6289,
+        "legitimate_precision": 0.7322,
+        "legitimate_recall": 0.7791,
+        "roc_auc_macro": 0.9708,
+        "pr_auc_macro": 0.9283,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.5045871559633027,
+            "recall": 0.5445544554455446,
+            "f1-score": 0.5238095238095238,
+            "support": 101.0
+          },
+          "legitimate": {
+            "precision": 0.73224043715847,
+            "recall": 0.7790697674418605,
+            "f1-score": 0.7549295774647887,
+            "support": 172.0
+          },
+          "phishing_url": {
+            "precision": 0.7769230769230769,
+            "recall": 0.9711538461538461,
+            "f1-score": 0.8632478632478633,
+            "support": 104.0
+          },
+          "scholarship_govt": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 43.0
+          },
+          "task_scam": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 45.0
+          },
+          "accuracy": 0.7161290322580646,
+          "macro avg": {
+            "precision": 0.6027501340089699,
+            "recall": 0.6589556138082503,
+            "f1-score": 0.6283973929044352,
+            "support": 465.0
+          },
+          "weighted avg": {
+            "precision": 0.6466852859001084,
+            "recall": 0.7161290322580646,
+            "f1-score": 0.6785600580784589,
+            "support": 465.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            55,
+            46,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            134,
+            29,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            101,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            43,
+            0
+          ],
+          [
+            45,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.7587,
+        "f1_macro": 0.6541,
+        "scam_mean_recall": 0.5853,
+        "legitimate_precision": 0.8315,
+        "legitimate_recall": 0.9528,
+        "roc_auc_macro": 0.9773,
+        "pr_auc_macro": 0.9422,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.6065573770491803,
+            "recall": 0.783068783068783,
+            "f1-score": 0.6836027713625866,
+            "support": 189.0
+          },
+          "legitimate": {
+            "precision": 0.8314606741573034,
+            "recall": 0.9527896995708155,
+            "f1-score": 0.888,
+            "support": 233.0
+          },
+          "phishing_url": {
+            "precision": 0.7880434782608695,
+            "recall": 0.9731543624161074,
+            "f1-score": 0.8708708708708709,
+            "support": 149.0
+          },
+          "scholarship_govt": {
+            "precision": 1.0,
+            "recall": 0.09090909090909091,
+            "f1-score": 0.16666666666666666,
+            "support": 88.0
+          },
+          "task_scam": {
+            "precision": 1.0,
+            "recall": 0.4942528735632184,
+            "f1-score": 0.6615384615384615,
+            "support": 87.0
+          },
+          "accuracy": 0.7587131367292225,
+          "macro avg": {
+            "precision": 0.8452123058934706,
+            "recall": 0.6588349619056031,
+            "f1-score": 0.6541357540877171,
+            "support": 746.0
+          },
+          "weighted avg": {
+            "precision": 0.805346058447475,
+            "recall": 0.7587131367292225,
+            "f1-score": 0.7212938289112619,
+            "support": 746.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            148,
+            41,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            222,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            145,
+            0,
+            0
+          ],
+          [
+            43,
+            0,
+            37,
+            8,
+            0
+          ],
+          [
+            44,
+            0,
+            0,
+            0,
+            43
+          ]
+        ]
+      },
+      "selection_score": 0.6286
+    },
+    "Multinomial Naive Bayes": {
+      "val": {
+        "accuracy": 0.9075,
+        "f1_macro": 0.9147,
+        "scam_mean_recall": 0.9355,
+        "legitimate_precision": 0.9085,
+        "legitimate_recall": 0.8663,
+        "roc_auc_macro": 0.9864,
+        "pr_auc_macro": 0.9676,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.875,
+            "recall": 0.900990099009901,
+            "f1-score": 0.8878048780487805,
+            "support": 101.0
+          },
+          "legitimate": {
+            "precision": 0.9085365853658537,
+            "recall": 0.8662790697674418,
+            "f1-score": 0.8869047619047619,
+            "support": 172.0
+          },
+          "phishing_url": {
+            "precision": 0.9339622641509434,
+            "recall": 0.9519230769230769,
+            "f1-score": 0.9428571428571428,
+            "support": 104.0
+          },
+          "scholarship_govt": {
+            "precision": 0.8431372549019608,
+            "recall": 1.0,
+            "f1-score": 0.9148936170212766,
+            "support": 43.0
+          },
+          "task_scam": {
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1-score": 0.9411764705882353,
+            "support": 45.0
+          },
+          "accuracy": 0.9075268817204301,
+          "macro avg": {
+            "precision": 0.9121272208837518,
+            "recall": 0.9216162269178618,
+            "f1-score": 0.9147273740840394,
+            "support": 465.0
+          },
+          "weighted avg": {
+            "precision": 0.9097425163772243,
+            "recall": 0.9075268817204301,
+            "f1-score": 0.9074546694539232,
+            "support": 465.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            91,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            149,
+            7,
+            8,
+            0
+          ],
+          [
+            0,
+            5,
+            99,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            43,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            40
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.8351,
+        "f1_macro": 0.8283,
+        "scam_mean_recall": 0.8255,
+        "legitimate_precision": 0.9087,
+        "legitimate_recall": 0.8541,
+        "roc_auc_macro": 0.9812,
+        "pr_auc_macro": 0.9092,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.7757847533632287,
+            "recall": 0.9153439153439153,
+            "f1-score": 0.8398058252427184,
+            "support": 189.0
+          },
+          "legitimate": {
+            "precision": 0.908675799086758,
+            "recall": 0.8540772532188842,
+            "f1-score": 0.8805309734513275,
+            "support": 233.0
+          },
+          "phishing_url": {
+            "precision": 0.9444444444444444,
+            "recall": 0.6845637583892618,
+            "f1-score": 0.7937743190661478,
+            "support": 149.0
+          },
+          "scholarship_govt": {
+            "precision": 0.6328125,
+            "recall": 0.9204545454545454,
+            "f1-score": 0.75,
+            "support": 88.0
+          },
+          "task_scam": {
+            "precision": 1.0,
+            "recall": 0.7816091954022989,
+            "f1-score": 0.8774193548387097,
+            "support": 87.0
+          },
+          "accuracy": 0.8351206434316354,
+          "macro avg": {
+            "precision": 0.8523434993788863,
+            "recall": 0.8312097335617812,
+            "f1-score": 0.8283060945197807,
+            "support": 746.0
+          },
+          "weighted avg": {
+            "precision": 0.8602607262668727,
+            "recall": 0.8351206434316354,
+            "f1-score": 0.8371244975829182,
+            "support": 746.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            173,
+            16,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            199,
+            2,
+            4,
+            0
+          ],
+          [
+            0,
+            4,
+            102,
+            43,
+            0
+          ],
+          [
+            3,
+            0,
+            4,
+            81,
+            0
+          ],
+          [
+            19,
+            0,
+            0,
+            0,
+            68
+          ]
+        ]
+      },
+      "selection_score": 0.9241
+    },
+    "Random Forest": {
+      "val": {
+        "accuracy": 0.8753,
+        "f1_macro": 0.8855,
+        "scam_mean_recall": 0.9101,
+        "legitimate_precision": 0.9079,
+        "legitimate_recall": 0.8023,
+        "roc_auc_macro": 0.9828,
+        "pr_auc_macro": 0.9562,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.8198198198198198,
+            "recall": 0.900990099009901,
+            "f1-score": 0.8584905660377359,
+            "support": 101.0
+          },
+          "legitimate": {
+            "precision": 0.9078947368421053,
+            "recall": 0.8023255813953488,
+            "f1-score": 0.8518518518518519,
+            "support": 172.0
+          },
+          "phishing_url": {
+            "precision": 0.8403361344537815,
+            "recall": 0.9615384615384616,
+            "f1-score": 0.8968609865470852,
+            "support": 104.0
+          },
+          "scholarship_govt": {
+            "precision": 0.8958333333333334,
+            "recall": 1.0,
+            "f1-score": 0.945054945054945,
+            "support": 43.0
+          },
+          "task_scam": {
+            "precision": 1.0,
+            "recall": 0.7777777777777778,
+            "f1-score": 0.875,
+            "support": 45.0
+          },
+          "accuracy": 0.875268817204301,
+          "macro avg": {
+            "precision": 0.892776804889808,
+            "recall": 0.888526383944298,
+            "f1-score": 0.8854516698983236,
+            "support": 465.0
+          },
+          "weighted avg": {
+            "precision": 0.8814526620541302,
+            "recall": 0.875268817204301,
+            "f1-score": 0.874219292315246,
+            "support": 465.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            91,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            138,
+            19,
+            5,
+            0
+          ],
+          [
+            0,
+            4,
+            100,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            43,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            35
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.7158,
+        "f1_macro": 0.6523,
+        "scam_mean_recall": 0.6104,
+        "legitimate_precision": 0.7863,
+        "legitimate_recall": 0.7897,
+        "roc_auc_macro": 0.9803,
+        "pr_auc_macro": 0.9479,
+        "classification_report": {
+          "fake_job": {
+            "precision": 0.7244897959183674,
+            "recall": 0.7513227513227513,
+            "f1-score": 0.7376623376623377,
+            "support": 189.0
+          },
+          "legitimate": {
+            "precision": 0.7863247863247863,
+            "recall": 0.7896995708154506,
+            "f1-score": 0.7880085653104925,
+            "support": 233.0
+          },
+          "phishing_url": {
+            "precision": 0.5748031496062992,
+            "recall": 0.9798657718120806,
+            "f1-score": 0.7245657568238213,
+            "support": 149.0
+          },
+          "scholarship_govt": {
+            "precision": 1.0,
+            "recall": 0.20454545454545456,
+            "f1-score": 0.33962264150943394,
+            "support": 88.0
+          },
+          "task_scam": {
+            "precision": 1.0,
+            "recall": 0.5057471264367817,
+            "f1-score": 0.6717557251908397,
+            "support": 87.0
+          },
+          "accuracy": 0.7158176943699732,
+          "macro avg": {
+            "precision": 0.8171235463698906,
+            "recall": 0.6462361349865038,
+            "f1-score": 0.6523230052993849,
+            "support": 746.0
+          },
+          "weighted avg": {
+            "precision": 0.7785360803399265,
+            "recall": 0.7158176943699732,
+            "f1-score": 0.6961313885344628,
+            "support": 746.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            142,
+            44,
+            3,
+            0,
+            0
+          ],
+          [
+            14,
+            184,
+            35,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            146,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            70,
+            18,
+            0
+          ],
+          [
+            40,
+            3,
+            0,
+            0,
+            44
+          ]
+        ]
+      },
+      "selection_score": 0.8966
+    }
+  },
+  "url_model": {
+    "best_url_model": "URL Random Forest",
+    "candidates": {
+      "URL Random Forest": {
+        "val_f1": 0.8211,
+        "test_accuracy": 0.8092,
+        "test_f1": 0.8145,
+        "test_recall_phishing": 0.8138,
+        "test_roc_auc": 0.8949,
+        "classification_report": {
+          "0": {
+            "precision": 0.8029197080291971,
+            "recall": 0.8043875685557587,
+            "f1-score": 0.8036529680365296,
+            "support": 547.0
+          },
+          "1": {
+            "precision": 0.8151986183074266,
+            "recall": 0.8137931034482758,
+            "f1-score": 0.814495254529767,
+            "support": 580.0
+          },
+          "accuracy": 0.8092280390417036,
+          "macro avg": {
+            "precision": 0.8090591631683118,
+            "recall": 0.8090903360020172,
+            "f1-score": 0.8090741112831483,
+            "support": 1127.0
+          },
+          "weighted avg": {
+            "precision": 0.8092389342593418,
+            "recall": 0.8092280390417036,
+            "f1-score": 0.8092328492841585,
+            "support": 1127.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            440,
+            107
+          ],
+          [
+            108,
+            472
+          ]
+        ]
+      },
+      "URL Logistic Regression": {
+        "val_f1": 0.6698,
+        "test_accuracy": 0.6832,
+        "test_f1": 0.6405,
+        "test_recall_phishing": 0.5483,
+        "test_roc_auc": 0.7905,
+        "classification_report": {
+          "0": {
+            "precision": 0.6330532212885154,
+            "recall": 0.8263254113345521,
+            "f1-score": 0.7168913560666138,
+            "support": 547.0
+          },
+          "1": {
+            "precision": 0.7699757869249395,
+            "recall": 0.5482758620689655,
+            "f1-score": 0.6404833836858006,
+            "support": 580.0
+          },
+          "accuracy": 0.6832298136645962,
+          "macro avg": {
+            "precision": 0.7015145041067274,
+            "recall": 0.6873006367017588,
+            "f1-score": 0.6786873698762073,
+            "support": 1127.0
+          },
+          "weighted avg": {
+            "precision": 0.7035191379425757,
+            "recall": 0.6832298136645962,
+            "f1-score": 0.6775687083462308,
+            "support": 1127.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            452,
+            95
+          ],
+          [
+            262,
+            318
+          ]
+        ]
+      }
+    }
+  }
+}

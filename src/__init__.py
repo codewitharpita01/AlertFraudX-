@@ -1,0 +1,1 @@
+"""AlertFraudX core package."""
