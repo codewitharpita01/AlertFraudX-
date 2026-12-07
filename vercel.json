@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/**/*.py": {
+      "excludeFiles": "{tests/**,docs/**,notebooks/**,data/**,app/**,.streamlit/**,models/evaluation_plots/**}"
+    }
+  }
+}
