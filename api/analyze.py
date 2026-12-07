@@ -7,12 +7,15 @@ import sys
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any, Dict, Optional
+from urllib.parse import parse_qs, urlparse
 
 # Ensure project root is importable inside Vercel serverless runtime
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from src.config import CATEGORIES, CATEGORY_DISPLAY_NAMES, MODEL_COMPARISON_PATH  # noqa: E402
+from src.database.pii_masker import mask_sensitive_data  # noqa: E402
 from src.models.predictor import FraudPredictor, MessageAnalysisResult, URLAnalysisResult  # noqa: E402
 
 _PREDICTOR: Optional[FraudPredictor] = None
@@ -41,6 +44,7 @@ def _serialize_url_result(res: URLAnalysisResult) -> Dict[str, Any]:
     return {
         "input_type": res.input_type,
         "raw_input": res.raw_input,
+        "masked_input": mask_sensitive_data(res.raw_input),
         "normalized_url": res.normalized_url,
         "risk_score": res.risk_score,
         "risk_level": res.risk_level,
@@ -61,6 +65,7 @@ def _serialize_message_result(res: MessageAnalysisResult) -> Dict[str, Any]:
     return {
         "input_type": res.input_type,
         "raw_input": res.raw_input,
+        "masked_input": mask_sensitive_data(res.raw_input),
         "cleaned_text": res.cleaned_text,
         "risk_score": res.risk_score,
         "risk_level": res.risk_level,
@@ -93,15 +98,25 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        self._send_json(
-            200,
-            {
-                "status": "ok",
-                "service": "AlertFraudX",
-                "mode": "serverless",
-                "endpoints": {"analyze": "POST /api/analyze"},
-            },
-        )
+        query = parse_qs(urlparse(self.path).query)
+        payload: Dict[str, Any] = {
+            "status": "ok",
+            "service": "AlertFraudX",
+            "mode": "serverless",
+            "endpoints": {"analyze": "POST /api/analyze"},
+        }
+        if query.get("meta") == ["1"]:
+            payload["categories"] = [
+                {"id": c, "name": CATEGORY_DISPLAY_NAMES.get(c, c)} for c in CATEGORIES
+            ]
+            if MODEL_COMPARISON_PATH.exists():
+                try:
+                    payload["benchmarks"] = json.loads(
+                        MODEL_COMPARISON_PATH.read_text(encoding="utf-8")
+                    )
+                except Exception:
+                    payload["benchmarks"] = None
+        self._send_json(200, payload)
 
     def do_POST(self) -> None:
         try:

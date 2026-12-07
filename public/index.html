@@ -3,338 +3,1019 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlertFraudX — Real-Time Fraud &amp; Scam Detection</title>
+  <title>AlertFraudX — Threat &amp; Scam Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --surface-2: #131f38;
-      --border: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --low: #10b981;
-      --low-bg: rgba(16, 185, 129, 0.14);
-      --med: #f59e0b;
-      --med-bg: rgba(245, 158, 11, 0.14);
-      --high: #ef4444;
-      --high-bg: rgba(239, 68, 68, 0.14);
+      --af-bg: #0B1120;
+      --af-sidebar: #0F172A;
+      --af-surface: #111827;
+      --af-surface-2: #0F172A;
+      --af-border: #1E293B;
+      --af-border-hover: #334155;
+      --af-blue: #2563EB;
+      --af-blue-soft: #3B82F6;
+      --af-cyan: #06B6D4;
+      --af-text: #F8FAFC;
+      --af-text-body: #E2E8F0;
+      --af-muted: #94A3B8;
+      --af-font: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #0f1e3a 0%, var(--bg) 52%);
-      color: var(--text);
+      padding: 0;
+      background-color: var(--af-bg);
+      color: var(--af-text-body);
+      font-family: var(--af-font);
+      font-size: 17px;
+      line-height: 1.6;
       min-height: 100vh;
-      line-height: 1.55;
+      overflow-x: hidden;
     }
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 28px 18px 60px;
+
+    .af-tabular {
+      font-family: var(--af-font);
+      font-variant-numeric: tabular-nums;
     }
-    header {
+
+    .af-layout {
       display: flex;
-      flex-wrap: wrap;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar matching Streamlit [data-testid="stSidebar"] */
+    .af-sidebar {
+      width: 275px;
+      min-width: 275px;
+      background-color: var(--af-sidebar);
+      border-right: 1px solid var(--af-border);
+      padding: 1.5rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .af-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.35rem 0 1rem 0;
+      border-bottom: 1px solid var(--af-border);
+      margin-bottom: 0.9rem;
+    }
+
+    .af-brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--af-text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .af-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .af-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      color: var(--af-muted);
+      font-family: var(--af-font);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .af-nav-btn:hover {
+      background-color: rgba(148, 163, 184, 0.08);
+      color: var(--af-text);
+    }
+
+    .af-nav-btn.active {
+      background-color: rgba(37, 99, 235, 0.14);
+      border-color: rgba(59, 130, 246, 0.25);
+      border-left: 3px solid var(--af-blue-soft);
+      color: var(--af-text);
+      font-weight: 600;
+    }
+
+    .af-radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .af-nav-btn.active .af-radio-dot {
+      border-color: var(--af-blue-soft);
+      background-color: var(--af-blue-soft);
+      box-shadow: inset 0 0 0 3px var(--af-sidebar);
+    }
+
+    .af-risk-legend {
+      margin-top: 1.75rem;
+      padding: 0.95rem 1.05rem;
+      border-radius: 8px;
+      background: #0B1120;
+      border: 1px solid var(--af-border);
+      font-size: 15px;
+      color: #CBD5E1;
+    }
+
+    .af-legend-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--af-muted);
+      margin-bottom: 0.55rem;
+      letter-spacing: 0.04em;
+    }
+
+    .af-legend-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .af-legend-row:last-child { margin-bottom: 0; }
+
+    .af-helpline {
+      margin-top: 0.95rem;
+      font-size: 14px;
+      color: var(--af-muted);
+      text-align: center;
+    }
+
+    /* Mobile top bar */
+    .af-mobile-bar {
+      display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 22px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      background-color: rgba(11, 17, 32, 0.94);
+      border-bottom: 1px solid var(--af-border);
+      position: sticky;
+      top: 0;
+      z-index: 25;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      display: grid; place-items: center; font-weight: 800; font-size: 18px;
-    }
-    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
+
+    .af-menu-toggle {
+      background: #1E293B;
+      color: var(--af-text);
+      border: 1px solid var(--af-border-hover);
       border-radius: 8px;
-      font-size: 0.88rem;
+      padding: 6px 12px;
+      font-family: var(--af-font);
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .tab-btn:hover { color: var(--text); border-color: #334155; }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.45);
+
+    .af-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 28;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
+
+    /* Main Workspace matching .block-container */
+    .af-main {
+      flex: 1;
+      min-width: 0;
+      padding: 2.5rem 2.25rem;
     }
-    .section-title {
-      margin: 0 0 12px;
-      font-size: 0.98rem;
+
+    .af-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .af-page-header {
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--af-border);
+      margin-bottom: 0.25rem;
+    }
+
+    .af-cyan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #22D3EE;
+      background-color: rgba(6, 182, 212, 0.10);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 0.55rem;
+    }
+
+    .af-page-title {
+      font-size: 2.125rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--af-text);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin: 0;
     }
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .preset-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color 0.15s, transform 0.1s;
-    }
-    .preset-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-    textarea, input[type="text"] {
-      width: 100%;
-      background: #090f1d;
-      color: var(--text);
-      border: 1px solid var(--border);
+
+    .af-card {
+      background-color: var(--af-surface);
+      border: 1px solid var(--af-border);
       border-radius: 10px;
-      padding: 12px 14px;
-      font: inherit;
-      font-size: 0.94rem;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .af-card-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--af-text);
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.95rem;
+      border-bottom: 1px solid var(--af-border);
+    }
+
+    .af-widget-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--af-text);
+      margin-bottom: 0.45rem;
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background-color: var(--af-surface-2);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: var(--af-text);
+      font-family: var(--af-font);
+      font-size: 17px;
+      padding: 0.75rem 0.9rem;
       outline: none;
     }
-    textarea { min-height: 155px; resize: vertical; }
-    textarea:focus, input[type="text"]:focus { border-color: var(--accent); }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
+
+    textarea {
+      height: 190px;
+      resize: vertical;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--af-blue-soft);
     }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-secondary {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
+
+    .af-caption {
+      font-size: 14.5px;
+      color: var(--af-muted);
+      margin-top: 0.45rem;
     }
-    label.checkbox {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 0.86rem; color: var(--muted); cursor: pointer;
-    }
-    .error-box {
-      background: var(--high-bg);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 12px;
-      font-size: 0.9rem;
-    }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 11px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em;
-    }
-    .badge-LOW { background: var(--low-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-MEDIUM { background: var(--med-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-HIGH { background: var(--high-bg); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .result-header {
-      display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 14px; margin-bottom: 14px;
-    }
-    .score-num { font-size: 2rem; font-weight: 800; line-height: 1; }
-    .meter-track {
-      width: 100%; height: 10px; background: #090f1d;
-      border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
-    .grid-2 {
+
+    .af-msg-controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
+      grid-template-columns: 1fr 1.35fr 1.05fr;
+      gap: 1rem;
+      align-items: end;
+      margin-top: 0.9rem;
     }
-    .sign-item {
-      background: #090f1d;
-      border: 1px solid var(--border);
+
+    .af-url-controls {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .af-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      color: var(--af-text-body);
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .af-checkbox input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--af-blue);
+      cursor: pointer;
+    }
+
+    .af-btn {
+      min-height: 48px;
+      border-radius: 8px;
+      padding: 0.6rem 1.15rem;
+      border: 1px solid var(--af-border-hover);
+      background-color: #1E293B;
+      color: var(--af-text);
+      font-family: var(--af-font);
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .af-btn:hover:not(:disabled) {
+      background-color: #273449;
+      border-color: #475569;
+    }
+
+    .af-btn-primary {
+      background-color: var(--af-blue);
+      border-color: #3B82F6;
+      color: #FFFFFF;
+    }
+
+    .af-btn-primary:hover:not(:disabled) {
+      background-color: #1D4ED8;
+      border-color: #60A5FA;
+    }
+
+    .af-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .af-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .af-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .af-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .af-result-top-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.35fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .af-verdict-row {
+      display: grid;
+      grid-template-columns: 2.1fr 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .af-badge {
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 4px 11px;
+      border-radius: 6px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .af-metric-card {
+      background-color: var(--af-surface);
+      border: 1px solid var(--af-border);
       border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 9px;
+      padding: 1.2rem 1.35rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
     }
-    .sign-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 4px; font-weight: 600; font-size: 0.9rem;
+
+    .af-metric-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #CBD5E1;
+      margin-bottom: 0.6rem;
     }
-    .sign-match { font-size: 0.8rem; color: var(--accent); font-family: monospace; }
-    .sign-desc { font-size: 0.84rem; color: var(--muted); }
-    .highlight-box {
-      background: #090f1d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 0.92rem;
-      white-space: pre-wrap;
+
+    .af-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .af-metric-value {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--af-text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
       word-break: break-word;
     }
-    .bar-row { margin-bottom: 9px; font-size: 0.84rem; }
-    .bar-label { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--muted); }
-    .bar-bg { height: 7px; background: #090f1d; border-radius: 999px; overflow: hidden; }
-    .bar-inner { height: 100%; background: var(--accent); border-radius: 999px; }
-    ul.tips { margin: 0; padding-left: 18px; color: var(--text); font-size: 0.9rem; }
-    ul.tips li { margin-bottom: 6px; }
-    .disclaimer {
-      font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border);
-      padding-top: 12px; margin-top: 14px;
+
+    .af-score-track {
+      width: 100%;
+      height: 11px;
+      background-color: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.75rem;
     }
-    .step-card {
-      background: #090f1d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
+
+    .af-score-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
     }
-    .step-card strong { color: var(--accent); }
-    .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .af-highlight-box {
+      padding: 1.15rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--af-border);
+      background-color: var(--af-surface-2);
+      color: var(--af-text-body);
+      line-height: 1.85;
+      font-size: 17px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    mark.hl-high {
+      background-color: rgba(239, 68, 68, 0.24);
+      color: #FCA5A5;
+      border-bottom: 2px solid #EF4444;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    mark.hl-medium {
+      background-color: rgba(245, 158, 11, 0.22);
+      color: #FCD34D;
+      border-bottom: 2px solid #F59E0B;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    mark.hl-low {
+      background-color: rgba(6, 182, 212, 0.18);
+      color: #67E8F9;
+      border-bottom: 2px solid #06B6D4;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    mark.hl-term {
+      background-color: rgba(59, 130, 246, 0.22);
+      color: #93C5FD;
+      border-bottom: 2px solid #3B82F6;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .af-alert {
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-top: 0.75rem;
+      border: 1px solid;
+    }
+
+    .af-alert-info {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #BFDBFE;
+    }
+
+    .af-alert-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #FDE68A;
+    }
+
+    .af-alert-err {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FECACA;
+    }
+
+    .af-alert-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #A7F3D0;
+    }
+
+    .af-bar-row { margin-bottom: 0.75rem; }
+    .af-bar-row:last-child { margin-bottom: 0; }
+    .af-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: var(--af-text-body);
+      margin-bottom: 4px;
+    }
+    .af-bar-track {
+      height: 10px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .af-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    details.af-expander {
+      background-color: var(--af-surface);
+      border: 1px solid var(--af-border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    details.af-expander:last-child { margin-bottom: 0; }
+    details.af-expander summary {
+      cursor: pointer;
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--af-text);
+    }
+    details.af-expander p {
+      margin: 0.65rem 0 0;
+      font-size: 16px;
+      color: var(--af-text-body);
+    }
+
+    /* Step-by-step cards on About / How It Works */
+    .af-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .af-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem 1.15rem;
+      background-color: var(--af-surface-2);
+      border: 1px solid var(--af-border);
+      border-radius: 8px;
+    }
+
+    .af-step-badge {
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #60A5FA;
+      background-color: rgba(37, 99, 235, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.30);
+      padding: 5px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .af-step-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--af-text);
+      margin-bottom: 4px;
+    }
+
+    .af-step-desc {
+      font-size: 16px;
+      color: var(--af-text-body);
+      line-height: 1.55;
+    }
+
+    .af-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--af-border);
+      border-radius: 8px;
+    }
+
+    table.af-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    table.af-table th, table.af-table td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--af-border);
+      text-align: left;
+      color: var(--af-text-body);
+    }
+
+    table.af-table th {
+      background-color: #0F172A;
+      color: var(--af-muted);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    table.af-table tr:last-child td { border-bottom: none; }
+
+    ul.af-tips {
+      margin: 0;
+      padding-left: 1.3rem;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    ul.af-tips li { margin-bottom: 0.45rem; }
+
+    .af-footer {
+      margin-top: 1rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--af-border);
+      font-size: 14px;
+      color: var(--af-muted);
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .af-grid-3, .af-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .af-result-top-grid, .af-verdict-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .af-mobile-bar { display: flex; }
+      .af-layout { flex-direction: column; }
+      .af-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .af-sidebar.open { transform: translateX(0); }
+      .af-backdrop.open { display: block; }
+      .af-main { padding: 1.25rem 0.9rem 2rem; }
+      .af-msg-controls, .af-url-controls, .af-grid-2, .af-grid-3, .af-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .af-page-title { font-size: 1.6rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo">AF</div>
-        <div>
-          <h1>AlertFraudX</h1>
-          <p>Hybrid ML + Rule-Based Scam, Phishing &amp; Hinglish Fraud Detector</p>
-        </div>
+  <div class="af-mobile-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4" stroke="#3B82F6"/>
+      </svg>
+      <span style="font-size:19px; font-weight:700; color:#F8FAFC;">AlertFraudX</span>
+    </div>
+    <button type="button" class="af-menu-toggle" id="mobile-menu-btn">Menu</button>
+  </div>
+
+  <div class="af-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="af-layout">
+    <aside class="af-sidebar" id="af-sidebar">
+      <div class="af-brand">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4" stroke="#3B82F6"/>
+        </svg>
+        <div class="af-brand-title">AlertFraudX</div>
       </div>
-      <nav>
-        <button class="tab-btn active" data-tab="message">Message Analysis</button>
-        <button class="tab-btn" data-tab="url">URL Analysis</button>
-        <button class="tab-btn" data-tab="history">History</button>
-        <button class="tab-btn" data-tab="about">How It Works</button>
+
+      <nav class="af-nav" aria-label="Navigation">
+        <button type="button" class="af-nav-btn active" data-page="Message Analysis">
+          <span class="af-radio-dot"></span><span>Message Analysis</span>
+        </button>
+        <button type="button" class="af-nav-btn" data-page="URL Analysis">
+          <span class="af-radio-dot"></span><span>URL Analysis</span>
+        </button>
+        <button type="button" class="af-nav-btn" data-page="Result">
+          <span class="af-radio-dot"></span><span>Results</span>
+        </button>
+        <button type="button" class="af-nav-btn" data-page="History">
+          <span class="af-radio-dot"></span><span>Scan History</span>
+        </button>
+        <button type="button" class="af-nav-btn" data-page="About / How It Works">
+          <span class="af-radio-dot"></span><span>About / How It Works</span>
+        </button>
       </nav>
-    </header>
 
-    <!-- MESSAGE TAB -->
-    <section id="tab-message" class="tab-panel">
-      <div class="card">
-        <h2 class="section-title">1. Quick Sample Presets</h2>
-        <div class="preset-grid">
-          <button class="preset-btn" data-preset="fake_job">Fake Job Offer</button>
-          <button class="preset-btn" data-preset="task_scam">Online Task Scam</button>
-          <button class="preset-btn" data-preset="scholarship">Fake Scholarship</button>
-          <button class="preset-btn" data-preset="phishing">Phishing KYC Alert</button>
-          <button class="preset-btn" data-preset="safe_otp">Safe Bank OTP</button>
-          <button class="preset-btn" data-preset="safe_govt">Official Govt Notice</button>
-        </div>
-        <h2 class="section-title">2. Paste SMS / WhatsApp / Email Message</h2>
-        <textarea id="msg-input" placeholder="Paste any suspicious or legitimate English / Hinglish message here..."></textarea>
-        <div class="actions">
-          <label class="checkbox">
-            <input type="checkbox" id="privacy-toggle" />
-            Privacy Mode (don't save to browser history)
-          </label>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-secondary" id="clear-msg-btn">Clear</button>
-            <button class="btn-primary" id="analyze-msg-btn">Analyze Message</button>
+      <div class="af-risk-legend">
+        <div class="af-legend-title">RISK CLASSIFICATION</div>
+        <div class="af-legend-row"><span><span style="color:#10B981;">&#9679;</span> SAFE</span><span class="af-tabular">0–34</span></div>
+        <div class="af-legend-row"><span><span style="color:#F59E0B;">&#9679;</span> SUSPICIOUS</span><span class="af-tabular">35–64</span></div>
+        <div class="af-legend-row"><span><span style="color:#EF4444;">&#9679;</span> HIGH RISK</span><span class="af-tabular">65–100</span></div>
+      </div>
+
+      <div class="af-helpline">
+        India Cyber Helpline: <b class="af-tabular" style="color:#F8FAFC;">1930</b> &bull; cybercrime.gov.in
+      </div>
+    </aside>
+
+    <main class="af-main">
+      <div class="af-container">
+        <!-- PAGE 1: MESSAGE ANALYSIS -->
+        <section id="page-message" class="af-page">
+          <div class="af-page-header">
+            <h1 class="af-page-title">Message Analysis</h1>
           </div>
-        </div>
-        <div id="msg-error" class="error-box hidden"></div>
-      </div>
-    </section>
 
-    <!-- URL TAB -->
-    <section id="tab-url" class="tab-panel hidden">
-      <div class="card">
-        <h2 class="section-title">1. Quick Sample URLs</h2>
-        <div class="preset-grid">
-          <button class="preset-btn" data-url="https://www.onlinesbi.sbi">Official SBI</button>
-          <button class="preset-btn" data-url="http://sbi-kyc-update-login.xyz/verify">Typosquatting KYC</button>
-          <button class="preset-btn" data-url="http://192.168.45.12/netbanking/login.php">IP-Based Login</button>
-          <button class="preset-btn" data-url="https://bit.ly/claim-bonus-99">Shortener Link</button>
-        </div>
-        <h2 class="section-title">2. Enter URL (Lexical Analysis Only — Never Opened)</h2>
-        <input type="text" id="url-input" placeholder="e.g. http://kyc-verify-login.xyz/sbi" />
-        <div class="actions">
-          <span class="muted">Zero network requests made to submitted URLs.</span>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-secondary" id="clear-url-btn">Clear</button>
-            <button class="btn-primary" id="analyze-url-btn">Analyze URL</button>
+          <div class="af-card">
+            <div class="af-card-title">Message Input &amp; Scan Options</div>
+            <label class="af-widget-label" for="msg-input">Message Content</label>
+            <textarea id="msg-input" maxlength="5000" placeholder="Paste the SMS, WhatsApp message, or email text you want to evaluate..."></textarea>
+            <div class="af-caption af-tabular" id="msg-char-count">0 / 5000</div>
+
+            <div class="af-msg-controls">
+              <div>
+                <label class="af-widget-label" for="msg-channel">Source Channel</label>
+                <select id="msg-channel">
+                  <option value="SMS" selected>SMS</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Email">Email</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <label class="af-checkbox">
+                <input type="checkbox" id="msg-privacy" />
+                <span>Privacy Mode (do not save to history)</span>
+              </label>
+              <button type="button" class="af-btn af-btn-primary" id="analyze-msg-btn">Analyze Message</button>
+            </div>
+            <div id="msg-alert" class="hidden"></div>
           </div>
-        </div>
-        <div id="url-error" class="error-box hidden"></div>
-      </div>
-    </section>
 
-    <!-- RESULT CONTAINER -->
-    <section id="result-section" class="hidden"></section>
+          <div class="af-footer" data-disclaimer></div>
+        </section>
 
-    <!-- HISTORY TAB -->
-    <section id="tab-history" class="tab-panel hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2 class="section-title" style="margin:0;">Recent Local Checks</h2>
-          <button class="btn-secondary" id="clear-history-btn">Clear History</button>
-        </div>
-        <p class="muted" style="margin-top:0;">Stored locally in your browser only when Privacy Mode is off.</p>
-        <div id="history-list"></div>
-      </div>
-    </section>
+        <!-- PAGE 2: URL ANALYSIS -->
+        <section id="page-url" class="af-page hidden">
+          <div class="af-page-header">
+            <div class="af-cyan-pill">Lexical Inspection Only &bull; Zero Outbound Requests</div>
+            <h1 class="af-page-title">URL Analysis</h1>
+          </div>
 
-    <!-- ABOUT TAB -->
-    <section id="tab-about" class="tab-panel hidden">
-      <div class="card">
-        <h2 class="section-title">How AlertFraudX Works (Step-by-Step)</h2>
-        <div class="step-card"><strong>Step 1 — Input Sanitization:</strong> Validates SMS, WhatsApp, Email, or URL text locally and extracts embedded links without ever fetching or opening them.</div>
-        <div class="step-card"><strong>Step 2 — Multi-Class ML Classifier:</strong> Evaluates TF-IDF word &amp; character n-grams across 5 categories: Fake Job Offer, Online Task Scam, Fake Govt/Scholarship, Phishing URL, and Legitimate.</div>
-        <div class="step-card"><strong>Step 3 — English &amp; Hinglish Rule Engine:</strong> Detects upfront registration fees, extreme urgency, OTP/PIN phishing requests, and impersonated brands while guarding legitimate "never share OTP" warnings.</div>
-        <div class="step-card"><strong>Step 4 — Lexical URL Inspection:</strong> Runs an 18-feature Random Forest model checking IP hosts, risky TLDs, subdomains, suspicious keywords, and brand typosquatting.</div>
-        <div class="step-card"><strong>Step 5 — Risk Scoring &amp; Safety Advice:</strong> Maps signals to LOW (0–34), MEDIUM (35–64), or HIGH (65–100) risk bands with plain-language explanations and India cyber helpline guidance (1930 / cybercrime.gov.in).</div>
+          <div class="af-card">
+            <div class="af-card-title">1. Quick Sample URLs</div>
+            <div class="af-grid-2">
+              <button type="button" class="af-btn" data-sample-url="https://scholarships.gov.in/">Official .gov.in Portal</button>
+              <button type="button" class="af-btn" data-sample-url="https://sch0larships-gov.in.verify.xyz/claim">Lookalike Govt Domain</button>
+              <button type="button" class="af-btn" data-sample-url="http://192.168.45.12/sbi/verify-kyc">Raw IP Phishing URL</button>
+              <button type="button" class="af-btn" data-sample-url="https://bit.ly/3xClaimGovtScholarship">Shortened Link</button>
+            </div>
+          </div>
+
+          <div class="af-card">
+            <div class="af-card-title">2. URL Input &amp; Lexical Scan</div>
+            <label class="af-widget-label" for="url-input">URL to Inspect</label>
+            <input type="text" id="url-input" maxlength="2048" placeholder="https://example.com/login" />
+
+            <div class="af-url-controls">
+              <label class="af-checkbox">
+                <input type="checkbox" id="url-privacy" />
+                <span>Privacy Mode (do not save to history)</span>
+              </label>
+              <button type="button" class="af-btn af-btn-primary" id="analyze-url-btn">Analyze URL</button>
+            </div>
+            <div id="url-alert" class="hidden"></div>
+          </div>
+
+          <div class="af-footer" data-disclaimer></div>
+        </section>
+
+        <!-- PAGE 3: RESULTS -->
+        <section id="page-result" class="af-page hidden">
+          <div class="af-page-header">
+            <h1 class="af-page-title">Analysis Results</h1>
+          </div>
+          <div id="result-body"></div>
+          <div class="af-footer" data-disclaimer></div>
+        </section>
+
+        <!-- PAGE 4: SCAN HISTORY -->
+        <section id="page-history" class="af-page hidden">
+          <div class="af-page-header">
+            <h1 class="af-page-title">Scan History</h1>
+          </div>
+
+          <div class="af-card">
+            <div class="af-card-title">Filter Records</div>
+            <div class="af-grid-4">
+              <div>
+                <label class="af-widget-label" for="hist-risk">Risk Status</label>
+                <select id="hist-risk">
+                  <option value="ALL">All Statuses</option>
+                  <option value="HIGH">HIGH RISK</option>
+                  <option value="MEDIUM">SUSPICIOUS</option>
+                  <option value="LOW">SAFE</option>
+                </select>
+              </div>
+              <div>
+                <label class="af-widget-label" for="hist-cat">Category</label>
+                <select id="hist-cat">
+                  <option value="ALL">All Categories</option>
+                  <option value="fake_job">Fake Job / Internship Offer</option>
+                  <option value="task_scam">Work-From-Home &amp; Online Task Scam</option>
+                  <option value="scholarship_govt">Fake Scholarship / Govt Scheme Scam</option>
+                  <option value="phishing_url">Phishing Message / Suspicious URL</option>
+                  <option value="legitimate">Legitimate / Safe Message</option>
+                </select>
+              </div>
+              <div>
+                <label class="af-widget-label" for="hist-type">Input Type</label>
+                <select id="hist-type">
+                  <option value="ALL">ALL</option>
+                  <option value="message">message</option>
+                  <option value="url">url</option>
+                </select>
+              </div>
+              <div>
+                <label class="af-widget-label" for="hist-date">From Date</label>
+                <input type="text" id="hist-date" placeholder="YYYY-MM-DD" />
+              </div>
+            </div>
+          </div>
+
+          <div id="history-body"></div>
+          <div class="af-footer" data-disclaimer></div>
+        </section>
+
+        <!-- PAGE 5: ABOUT / HOW IT WORKS -->
+        <section id="page-about" class="af-page hidden">
+          <div class="af-page-header">
+            <h1 class="af-page-title">About &amp; How It Works</h1>
+          </div>
+
+          <div class="af-grid-3">
+            <div class="af-metric-card">
+              <div class="af-metric-label"><span class="af-dot" style="background:#2563EB;"></span><span>Layer 1: NLP Model</span></div>
+              <div class="af-metric-value">Word + Char TF-IDF</div>
+            </div>
+            <div class="af-metric-card">
+              <div class="af-metric-label"><span class="af-dot" style="background:#06B6D4;"></span><span>Layer 2: Rule Engine</span></div>
+              <div class="af-metric-value">EN + Hinglish Rules</div>
+            </div>
+            <div class="af-metric-card">
+              <div class="af-metric-label"><span class="af-dot" style="background:#10B981;"></span><span>Layer 3: URL Scan</span></div>
+              <div class="af-metric-value">18 Lexical Features</div>
+            </div>
+          </div>
+
+          <div class="af-card">
+            <div class="af-card-title">How AlertFraudX Works (Step by Step)</div>
+            <div class="af-step-list">
+              <div class="af-step-item">
+                <div class="af-step-badge">Step 1</div>
+                <div>
+                  <div class="af-step-title">Input Validation &amp; Safe Link Extraction</div>
+                  <div class="af-step-desc">Validates text/URL length, removes unsafe control characters, blocks disallowed schemes (javascript:, file:, data:), and extracts embedded links as plain strings without ever opening or fetching them.</div>
+                </div>
+              </div>
+              <div class="af-step-item">
+                <div class="af-step-badge">Step 2</div>
+                <div>
+                  <div class="af-step-title">Text Normalization &amp; Word + Char TF-IDF</div>
+                  <div class="af-step-desc">Applies Unicode normalization, preserves Hinglish and emoji context, and converts text into combined Word (1–2 n-grams) and Character (3–5 char_wb n-grams) vectors so spelling mistakes and obfuscated words are still caught.</div>
+                </div>
+              </div>
+              <div class="af-step-item">
+                <div class="af-step-badge">Step 3</div>
+                <div>
+                  <div class="af-step-title">Three-Layer Threat Analysis</div>
+                  <div class="af-step-desc">Runs three checks together: (1) Multinomial Naive Bayes predicts category probabilities, (2) English + Hinglish warning rules flag fees, urgency, task traps, and OTP/Aadhaar asks (ignoring safe bank warnings), and (3) a 18-feature Lexical URL Random Forest checks lookalike domains and suspicious TLDs.</div>
+                </div>
+              </div>
+              <div class="af-step-item">
+                <div class="af-step-badge">Step 4</div>
+                <div>
+                  <div class="af-step-title">Hybrid Risk Score &amp; Verdict</div>
+                  <div class="af-step-desc">Combines ML probability, rule severity, and embedded URL risk into a 0–100 score mapped clearly to SAFE (0–34), SUSPICIOUS (35–64), and HIGH RISK (65–100).</div>
+                </div>
+              </div>
+              <div class="af-step-item">
+                <div class="af-step-badge">Step 5</div>
+                <div>
+                  <div class="af-step-title">Explainability, Advice &amp; Privacy Masking</div>
+                  <div class="af-step-desc">Highlights suspicious words safely (HTML-escaped), displays top contributing model terms and India-specific safety actions (cybercrime.gov.in / 1930), and masks phones, emails, Aadhaar, PAN, and OTPs before saving history.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="af-grid-2">
+            <div class="af-card">
+              <div class="af-card-title">Supported Detection Categories</div>
+              <div><strong>1. Fake Job / Internship Offer</strong></div>
+              <div><strong>2. Work-From-Home &amp; Online Task Scam</strong></div>
+              <div><strong>3. Fake Scholarship / Govt Scheme Scam</strong></div>
+              <div><strong>4. Phishing Message / Suspicious URL</strong></div>
+              <div><strong>5. Legitimate / Safe Message</strong></div>
+            </div>
+            <div class="af-card">
+              <div class="af-card-title">Privacy &amp; Safety Guarantees</div>
+              <ul class="af-tips">
+                <li><strong>Zero URL Fetching:</strong> Submitted links are never visited, resolved, or opened.</li>
+                <li><strong>Automatic PII Masking:</strong> Phones, emails, Aadhaar, PAN, and OTPs are masked before history save.</li>
+                <li><strong>Privacy Mode:</strong> Users can disable history saving per scan.</li>
+                <li><strong>Parameterized SQL:</strong> Local SQLite queries use safe <code>?</code> placeholders (browser localStorage on serverless deploy).</li>
+                <li><strong>Honest Estimates:</strong> Outputs are probabilistic risk indicators, not verified facts.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="af-card">
+            <div class="af-card-title">Model Evaluation Benchmarks (Held-Out Test Set)</div>
+            <div id="about-benchmarks"><div class="af-caption">Loading benchmark metrics...</div></div>
+          </div>
+
+          <div class="af-footer" data-disclaimer></div>
+        </section>
       </div>
-    </section>
+    </main>
   </div>
 
   <script>
-    const MESSAGE_PRESETS = {
-      fake_job: "Congratulations! You have been selected for the Google AI/ML Internship 2026. You will receive a monthly stipend of ₹25,000. To confirm your internship, complete your registration by paying ₹999. The last date for confirmation is today.",
-      task_scam: "Ghar baithe mobile se YouTube video like & subscribe karo aur roz ₹2,500 kamao! Instant UPI milega. VIP task batch shuru karne ke liye ₹499 recharge karein: https://task-payout-xxxx.test/join",
-      scholarship: "GOVT ALERT: Eligible for PM Free Laptop Yojana 2026 (₹25,000)! Submit Aadhaar & bank passbook + ₹499 verification fee before 8 PM tonight: http://scholarship-ekyc-xxxx.invalid/apply",
-      phishing: "URGENT SBI YONO ALERT: Your account will be permanently blocked tonight! Verify PAN, ATM PIN & OTP within 20 mins at http://kyc-update-xxxx.invalid/login",
-      safe_otp: "SBI: 482910 is your OTP for online transaction of Rs 1,200. Valid for 5 mins. NEVER share this OTP with anyone including bank staff.",
-      safe_govt: "Academic Circular: Students eligible for the National Merit Scholarship must verify enrollment status strictly on the official student ERP portal. No staff member requests fees or OTP over WhatsApp."
+    const DEFAULT_DISCLAIMER =
+      "Disclaimer: AlertFraudX provides probabilistic fraud-risk estimates based on machine learning and pattern rules. Always verify through official websites or organizations before sharing money, OTPs, or personal documents. Report cyber fraud in India at cybercrime.gov.in or helpline 1930.";
+
+    const STATUS_META = {
+      LOW: { label: "SAFE", color: "#10B981", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.35)", text: "#34D399" },
+      MEDIUM: { label: "SUSPICIOUS", color: "#F59E0B", bg: "rgba(245, 158, 11, 0.12)", border: "rgba(245, 158, 11, 0.35)", text: "#FBBF24" },
+      HIGH: { label: "HIGH RISK", color: "#EF4444", bg: "rgba(239, 68, 68, 0.12)", border: "rgba(239, 68, 68, 0.38)", text: "#F87171" }
     };
 
-    const STORAGE_KEY = "alertfraudx_local_history_v1";
+    const CATEGORY_DISPLAY = {
+      fake_job: "Fake Job / Internship Offer",
+      task_scam: "Work-From-Home & Online Task Scam",
+      scholarship_govt: "Fake Scholarship / Govt Scheme Scam",
+      phishing_url: "Phishing Message / Suspicious URL",
+      legitimate: "Legitimate / Safe Message"
+    };
 
-    function escHtml(str) {
-      return String(str ?? "")
+    const PAGE_IDS = {
+      "Message Analysis": "page-message",
+      "URL Analysis": "page-url",
+      "Result": "page-result",
+      "History": "page-history",
+      "About / How It Works": "page-about"
+    };
+
+    const HISTORY_KEY = "alertfraudx_scan_history_v1";
+    let currentPage = "Message Analysis";
+    let lastResult = null;
+    let benchmarksLoaded = false;
+
+    document.querySelectorAll("[data-disclaimer]").forEach(el => {
+      el.textContent = DEFAULT_DISCLAIMER;
+    });
+
+    function escHtml(v) {
+      return String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -342,191 +1023,94 @@
         .replace(/'/g, "&#39;");
     }
 
-    function riskColor(level) {
-      if (level === "HIGH") return "var(--high)";
-      if (level === "MEDIUM") return "var(--med)";
-      return "var(--low)";
+    function statusBadgeHtml(level) {
+      const m = STATUS_META[level] || STATUS_META.MEDIUM;
+      return `<span class="af-badge" style="background-color:${m.bg}; border-color:${m.border}; color:${m.text};">${escHtml(m.label)}</span>`;
     }
 
-    // Tab switching
-    const tabs = document.querySelectorAll(".tab-btn");
-    const panels = document.querySelectorAll(".tab-panel");
-    const resultSec = document.getElementById("result-section");
+    // Mobile drawer toggle
+    const sidebarEl = document.getElementById("af-sidebar");
+    const backdropEl = document.getElementById("sidebar-backdrop");
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      sidebarEl.classList.toggle("open");
+      backdropEl.classList.toggle("open");
+    });
+    backdropEl.addEventListener("click", () => {
+      sidebarEl.classList.remove("open");
+      backdropEl.classList.remove("open");
+    });
 
-    function switchTab(target) {
-      tabs.forEach(b => b.classList.toggle("active", b.dataset.tab === target));
-      panels.forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + target));
-      if (target === "history" || target === "about") {
-        resultSec.classList.add("hidden");
-      }
-      if (target === "history") renderHistory();
+    function navigateTo(pageName) {
+      currentPage = pageName;
+      document.querySelectorAll(".af-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === pageName);
+      });
+      Object.entries(PAGE_IDS).forEach(([name, id]) => {
+        document.getElementById(id).classList.toggle("hidden", name !== pageName);
+      });
+      sidebarEl.classList.remove("open");
+      backdropEl.classList.remove("open");
+      if (pageName === "Result") renderResultPage();
+      if (pageName === "History") renderHistoryPage();
+      if (pageName === "About / How It Works") loadBenchmarks();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    tabs.forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
-    // Presets
-    document.querySelectorAll("[data-preset]").forEach(btn => {
+    document.querySelectorAll(".af-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => navigateTo(btn.dataset.page));
+    });
+
+    // Message char counter
+    const msgInputEl = document.getElementById("msg-input");
+    const msgCountEl = document.getElementById("msg-char-count");
+    msgInputEl.addEventListener("input", () => {
+      msgCountEl.textContent = `${msgInputEl.value.length} / 5000`;
+    });
+
+    // URL presets
+    document.querySelectorAll("[data-sample-url]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.getElementById("msg-input").value = MESSAGE_PRESETS[btn.dataset.preset] || "";
-        document.getElementById("msg-error").classList.add("hidden");
+        document.getElementById("url-input").value = btn.dataset.sampleUrl || "";
+        document.getElementById("url-alert").classList.add("hidden");
       });
     });
-    document.querySelectorAll("[data-url]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById("url-input").value = btn.dataset.url || "";
-        document.getElementById("url-error").classList.add("hidden");
+
+    function showAlert(el, kind, message) {
+      el.className = `af-alert af-alert-${kind}`;
+      el.textContent = message;
+      el.classList.remove("hidden");
+    }
+
+    function loadHistoryRecords() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) { return []; }
+    }
+
+    function saveHistoryRecord(res) {
+      const records = loadHistoryRecords();
+      const nextId = records.reduce((mx, r) => Math.max(mx, Number(r.id) || 0), 0) + 1;
+      const now = new Date();
+      const isoDate = now.toISOString().slice(0, 10);
+      const ts = now.toISOString().replace("T", " ").slice(0, 19);
+      records.unshift({
+        id: nextId,
+        created_at: ts,
+        created_date: isoDate,
+        input_type: res.input_type,
+        risk_score: res.risk_score,
+        risk_level: res.risk_level,
+        category: res.category,
+        category_display: res.category_display,
+        confidence: res.confidence,
+        masked_input: res.masked_input || res.raw_input || ""
       });
-    });
-
-    document.getElementById("clear-msg-btn").addEventListener("click", () => {
-      document.getElementById("msg-input").value = "";
-      document.getElementById("msg-error").classList.add("hidden");
-      resultSec.classList.add("hidden");
-    });
-    document.getElementById("clear-url-btn").addEventListener("click", () => {
-      document.getElementById("url-input").value = "";
-      document.getElementById("url-error").classList.add("hidden");
-      resultSec.classList.add("hidden");
-    });
-
-    function saveHistory(res) {
-      if (document.getElementById("privacy-toggle").checked) return;
-      try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        list.unshift({
-          ts: new Date().toLocaleString(),
-          mode: res.input_type,
-          preview: String(res.raw_input || "").slice(0, 110),
-          risk_score: res.risk_score,
-          risk_level: res.risk_level,
-          category_display: res.category_display
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
-      } catch (_) {}
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(records.slice(0, 100))); } catch (_) {}
     }
 
-    function renderHistory() {
-      const box = document.getElementById("history-list");
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) {}
-      if (!list.length) {
-        box.innerHTML = '<p class="muted">No saved checks yet.</p>';
-        return;
-      }
-      box.innerHTML = list.map(item => `
-        <div class="sign-item">
-          <div class="sign-top">
-            <span>${escHtml(item.category_display)} (${escHtml(item.mode.toUpperCase())})</span>
-            <span class="badge badge-${escHtml(item.risk_level)}">${escHtml(item.risk_level)} • ${Number(item.risk_score)}/100</span>
-          </div>
-          <div class="sign-desc">${escHtml(item.preview)}${item.preview.length >= 110 ? "..." : ""}</div>
-          <div class="muted" style="font-size:0.75rem; margin-top:4px;">${escHtml(item.ts)}</div>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("clear-history-btn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      renderHistory();
-    });
-
-    function renderResult(res) {
-      const level = escHtml(res.risk_level);
-      const score = Number(res.risk_score || 0);
-      const confPct = Math.round((Number(res.confidence || 0)) * 100);
-      const signsHtml = (res.warning_signs || []).length
-        ? res.warning_signs.map(s => `
-          <div class="sign-item">
-            <div class="sign-top">
-              <span>${escHtml(s.label)}</span>
-              <span class="badge badge-${escHtml(s.severity)}">${escHtml(s.severity)}</span>
-            </div>
-            ${s.matched_text ? `<div class="sign-match">Trigger: "${escHtml(s.matched_text)}"</div>` : ""}
-            <div class="sign-desc">${escHtml(s.explanation)}</div>
-          </div>
-        `).join("")
-        : '<p class="muted">No specific warning-rule triggers matched.</p>';
-
-      let rightPanelHtml = "";
-      if (res.input_type === "message") {
-        const probs = res.class_probabilities || {};
-        const probRows = Object.entries(probs)
-          .sort((a, b) => b[1] - a[1])
-          .map(([k, v]) => {
-            const pct = Math.round(v * 100);
-            return `
-              <div class="bar-row">
-                <div class="bar-label"><span>${escHtml(k)}</span><span>${pct}%</span></div>
-                <div class="bar-bg"><div class="bar-inner" style="width:${pct}%"></div></div>
-              </div>`;
-          }).join("");
-        const terms = (res.top_contributing_terms || [])
-          .map(t => `<span class="badge" style="background:#131f38; border:1px solid #334155; color:#cbd5e1; margin:2px;">${escHtml(t.term)}</span>`)
-          .join("");
-        rightPanelHtml = `
-          <div>
-            <h3 class="section-title">ML Category Probabilities</h3>
-            ${probRows || '<p class="muted">Unavailable</p>'}
-            ${terms ? `<h3 class="section-title" style="margin-top:14px;">Top Contributing Tokens</h3><div>${terms}</div>` : ""}
-          </div>`;
-      } else {
-        const feats = res.lexical_features || {};
-        rightPanelHtml = `
-          <div>
-            <h3 class="section-title">Lexical URL Inspection</h3>
-            <div class="sign-item">
-              <div class="sign-desc"><strong>Normalized:</strong> <code>${escHtml(res.normalized_url)}</code></div>
-              <div class="sign-desc"><strong>ML Phishing Prob:</strong> ${Math.round((res.ml_phishing_probability || 0) * 100)}%</div>
-              ${res.impersonated_domain ? `<div class="sign-desc"><strong>Impersonated Brand:</strong> ${escHtml(res.impersonated_domain)}</div>` : ""}
-              <div class="sign-desc"><strong>HTTPS:</strong> ${feats.is_https ? "Yes" : "No"} | <strong>IP Host:</strong> ${feats.has_ip ? "Yes" : "No"} | <strong>Shortener:</strong> ${feats.is_shortener ? "Yes" : "No"}</div>
-            </div>
-          </div>`;
-      }
-
-      const highlightSection = res.highlighted_html
-        ? `<div style="margin-top:14px;"><h3 class="section-title">Highlighted Input</h3><div class="highlight-box">${res.highlighted_html}</div></div>`
-        : "";
-
-      const tipsHtml = (res.recommendations || []).map(t => `<li>${escHtml(t)}</li>`).join("");
-
-      resultSec.innerHTML = `
-        <div class="card">
-          <div class="result-header">
-            <div>
-              <span class="badge badge-${level}">${level} RISK</span>
-              <div style="font-size:1.15rem; font-weight:700; margin-top:6px;">${escHtml(res.category_display)}</div>
-              <div class="muted">Model confidence: ${confPct}%</div>
-            </div>
-            <div style="text-align:right;">
-              <div class="score-num" style="color:${riskColor(res.risk_level)}">${score}<span style="font-size:1rem; color:var(--muted);">/100</span></div>
-              <div class="muted">Risk Score</div>
-            </div>
-          </div>
-          <div class="meter-track"><div class="meter-fill" style="width:${score}%; background:${riskColor(res.risk_level)};"></div></div>
-          <p style="margin-top:0;">${escHtml(res.summary_statement)}</p>
-          ${highlightSection}
-          <div class="grid-2" style="margin-top:16px;">
-            <div>
-              <h3 class="section-title">Detected Warning Signs</h3>
-              ${signsHtml}
-            </div>
-            ${rightPanelHtml}
-          </div>
-          <div style="margin-top:16px;">
-            <h3 class="section-title">Recommended Safety Actions</h3>
-            <ul class="tips">${tipsHtml}</ul>
-          </div>
-          <div class="disclaimer">${escHtml(res.disclaimer)}</div>
-        </div>
-      `;
-      resultSec.classList.remove("hidden");
-      resultSec.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    async function runAnalysis(mode, text, btn, errBox) {
-      errBox.classList.add("hidden");
-      const originalText = btn.textContent;
+    async function runAnalyze(mode, text, dontSave, btn, alertEl) {
+      alertEl.classList.add("hidden");
+      const origLabel = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "Analyzing...";
+      btn.textContent = mode === "url" ? "Inspecting URL..." : "Analyzing Message...";
       try {
         const resp = await fetch("/api/analyze", {
           method: "POST",
@@ -535,38 +1119,355 @@
         });
         const data = await resp.json();
         if (!resp.ok) {
-          errBox.textContent = data.error || "Analysis failed.";
-          errBox.classList.remove("hidden");
+          showAlert(alertEl, resp.status === 400 ? "warn" : "err", data.error || "Unable to complete analysis.");
           return;
         }
-        renderResult(data);
-        saveHistory(data);
+        lastResult = data;
+        if (!dontSave) saveHistoryRecord(data);
+        navigateTo("Result");
       } catch (err) {
-        errBox.textContent = "Network error calling /api/analyze.";
-        errBox.classList.remove("hidden");
+        showAlert(alertEl, "err", "Unable to reach /api/analyze. Check network connection and retry.");
       } finally {
         btn.disabled = false;
-        btn.textContent = originalText;
+        btn.textContent = origLabel;
       }
     }
 
     document.getElementById("analyze-msg-btn").addEventListener("click", () => {
-      runAnalysis(
+      runAnalyze(
         "message",
-        document.getElementById("msg-input").value,
+        msgInputEl.value,
+        document.getElementById("msg-privacy").checked,
         document.getElementById("analyze-msg-btn"),
-        document.getElementById("msg-error")
+        document.getElementById("msg-alert")
       );
     });
 
     document.getElementById("analyze-url-btn").addEventListener("click", () => {
-      runAnalysis(
+      runAnalyze(
         "url",
         document.getElementById("url-input").value,
+        document.getElementById("url-privacy").checked,
         document.getElementById("analyze-url-btn"),
-        document.getElementById("url-error")
+        document.getElementById("url-alert")
       );
     });
+
+    function renderResultPage() {
+      const container = document.getElementById("result-body");
+      if (!lastResult) {
+        container.innerHTML = `
+          <div class="af-card">
+            <div class="af-alert af-alert-info" style="margin-top:0;">
+              No analysis result available yet. Submit a message or URL to generate a threat report.
+            </div>
+            <div class="af-grid-2" style="margin-top:1rem;">
+              <button type="button" class="af-btn af-btn-primary" id="empty-go-msg">Analyze Message</button>
+              <button type="button" class="af-btn" id="empty-go-url">Analyze URL</button>
+            </div>
+          </div>`;
+        document.getElementById("empty-go-msg").addEventListener("click", () => navigateTo("Message Analysis"));
+        document.getElementById("empty-go-url").addEventListener("click", () => navigateTo("URL Analysis"));
+        return;
+      }
+
+      const r = lastResult;
+      const meta = STATUS_META[r.risk_level] || STATUS_META.MEDIUM;
+      const score = Math.max(0, Math.min(100, Number(r.risk_score) || 0));
+      const confPct = (Number(r.confidence || 0) * 100).toFixed(1);
+
+      let middleHtml = "";
+      if (r.input_type === "message") {
+        const terms = r.top_contributing_terms || [];
+        const maxTermW = Math.max(0.05, ...terms.map(t => Number(t.contribution) || 0));
+        const termsHtml = terms.length
+          ? terms.map(t => {
+              const w = Number(t.contribution) || 0;
+              const pct = Math.min(100, (w / maxTermW) * 100);
+              return `
+                <div class="af-bar-row">
+                  <div class="af-bar-meta"><span>${escHtml(t.term)}</span><span class="af-tabular">${w.toFixed(2)}</span></div>
+                  <div class="af-bar-track"><div class="af-bar-fill" style="width:${pct}%; background:${meta.color};"></div></div>
+                </div>`;
+            }).join("")
+          : '<div class="af-caption">No strong scam-associated tokens extracted for this message.</div>';
+
+        const probEntries = Object.entries(r.class_probabilities || {}).sort((a, b) => b[1] - a[1]);
+        const probsHtml = probEntries.map(([cat, val]) => {
+          const pct = Math.min(100, Math.max(0, Number(val) * 100));
+          return `
+            <div class="af-bar-row">
+              <div class="af-bar-meta"><span>${escHtml(CATEGORY_DISPLAY[cat] || cat)}</span><span class="af-tabular">${pct.toFixed(1)}%</span></div>
+              <div class="af-bar-track"><div class="af-bar-fill" style="width:${pct}%; background:#2563EB;"></div></div>
+            </div>`;
+        }).join("");
+
+        const urlsBlock = (r.extracted_urls && r.extracted_urls.length)
+          ? `
+            <div class="af-card">
+              <div class="af-card-title">Embedded URL Indicators</div>
+              ${r.extracted_urls.map(u => {
+                const um = STATUS_META[u.risk_level] || STATUS_META.MEDIUM;
+                const feats = Object.entries(u.lexical_features || {})
+                  .map(([k, v]) => `<tr><td>${escHtml(k)}</td><td class="af-tabular">${escHtml(v)}</td></tr>`).join("");
+                return `
+                  <details class="af-expander">
+                    <summary>[${escHtml(um.label)} &bull; ${Number(u.risk_score)}/100] ${escHtml(u.normalized_url)}</summary>
+                    <p>${escHtml(u.summary_statement)}</p>
+                    ${u.impersonated_domain ? `<div class="af-alert af-alert-warn">Impersonates trusted domain: <code>${escHtml(u.impersonated_domain)}</code></div>` : ""}
+                    <div class="af-table-wrap" style="margin-top:0.75rem;"><table class="af-table"><tbody>${feats}</tbody></table></div>
+                  </details>`;
+              }).join("")}
+            </div>`
+          : "";
+
+        middleHtml = `
+          <div class="af-card">
+            <div class="af-card-title">2. Explanation of Detected Threats</div>
+            <div class="af-highlight-box">${r.highlighted_html || escHtml(r.raw_input)}</div>
+            <div class="af-caption">Highlight key: Red = High-severity rule &bull; Amber = Medium-severity rule &bull; Blue = Top ML term</div>
+          </div>
+          <div class="af-grid-2">
+            <div class="af-card">
+              <div class="af-card-title">Important Token Indicators (ML Weights)</div>
+              ${termsHtml}
+            </div>
+            <div class="af-card">
+              <div class="af-card-title">Category Probability Breakdown (%)</div>
+              ${probsHtml}
+            </div>
+          </div>
+          ${urlsBlock}`;
+      } else {
+        const featRows = Object.entries(r.lexical_features || {})
+          .map(([k, v]) => `<tr><td>${escHtml(k)}</td><td class="af-tabular">${escHtml(v)}</td></tr>`).join("");
+        middleHtml = `
+          <div class="af-card">
+            <div class="af-card-title">2. Inspected URL &amp; Lexical Features</div>
+            <div class="af-highlight-box" style="margin-bottom:0.9rem;"><code>${escHtml(r.normalized_url)}</code></div>
+            <div class="af-table-wrap">
+              <table class="af-table">
+                <thead><tr><th>Feature</th><th>Value</th></tr></thead>
+                <tbody>${featRows}</tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      const signsHtml = (r.warning_signs && r.warning_signs.length)
+        ? r.warning_signs.map(s => `
+            <details class="af-expander" open>
+              <summary>[${escHtml(s.severity)}] ${escHtml(s.label)} &mdash; <code>${escHtml(s.matched_text)}</code></summary>
+              <p>${escHtml(s.explanation)}</p>
+            </details>`).join("")
+        : '<div class="af-alert af-alert-ok" style="margin-top:0;">No rule-based threat indicators were triggered.</div>';
+
+      const tipsHtml = (r.recommendations || []).map(t => `<li>${escHtml(t)}</li>`).join("");
+
+      container.innerHTML = `
+        <div class="af-card">
+          <div class="af-card-title">1. Risk Verdict Summary</div>
+          <div class="af-verdict-row">
+            <div>
+              ${statusBadgeHtml(r.risk_level)}
+              <div style="font-size:19px; font-weight:500; color:#F8FAFC; margin-top:0.7rem; line-height:1.55;">
+                ${escHtml(r.summary_statement)}
+              </div>
+            </div>
+            <div class="af-grid-2">
+              <button type="button" class="af-btn" id="res-new-msg">New Message</button>
+              <button type="button" class="af-btn" id="res-new-url">New URL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="af-result-top-grid">
+          <div class="af-metric-card">
+            <div class="af-metric-label"><span class="af-dot" style="background:${meta.color};"></span><span>Risk Score</span></div>
+            <div style="display:flex; align-items:baseline; gap:8px;">
+              <span class="af-tabular" style="font-size:2.4rem; font-weight:700; color:#F8FAFC;">${score}</span>
+              <span class="af-tabular" style="font-size:1.15rem; color:#94A3B8;">/ 100</span>
+            </div>
+            <div class="af-score-track"><div class="af-score-fill" style="width:${score}%; background:${meta.color};"></div></div>
+            <div class="af-caption">Scale: SAFE (0–34) &bull; SUSPICIOUS (35–64) &bull; HIGH RISK (65–100)</div>
+          </div>
+          <div>
+            <div class="af-grid-2">
+              <div class="af-metric-card">
+                <div class="af-metric-label"><span class="af-dot" style="background:#06B6D4;"></span><span>Detection Category</span></div>
+                <div class="af-metric-value">${escHtml(r.category_display)}</div>
+              </div>
+              <div class="af-metric-card">
+                <div class="af-metric-label"><span class="af-dot" style="background:${meta.color};"></span><span>Model Confidence</span></div>
+                <div class="af-metric-value af-tabular">${confPct}%</div>
+              </div>
+            </div>
+            ${r.impersonated_domain ? `<div class="af-alert af-alert-warn">Potential lookalike of trusted domain: <code>${escHtml(r.impersonated_domain)}</code></div>` : ""}
+          </div>
+        </div>
+
+        ${middleHtml}
+
+        <div class="af-grid-2">
+          <div class="af-card">
+            <div class="af-card-title">3. Important Indicators</div>
+            ${signsHtml}
+          </div>
+          <div class="af-card">
+            <div class="af-card-title">Recommended Safety Actions</div>
+            <ul class="af-tips">${tipsHtml}</ul>
+          </div>
+        </div>`;
+
+      document.getElementById("res-new-msg").addEventListener("click", () => navigateTo("Message Analysis"));
+      document.getElementById("res-new-url").addEventListener("click", () => navigateTo("URL Analysis"));
+    }
+
+    function renderHistoryPage() {
+      const riskF = document.getElementById("hist-risk").value;
+      const catF = document.getElementById("hist-cat").value;
+      const typeF = document.getElementById("hist-type").value;
+      const dateF = document.getElementById("hist-date").value.trim();
+
+      const allRecords = loadHistoryRecords();
+      const filtered = allRecords.filter(rec => {
+        if (riskF !== "ALL" && rec.risk_level !== riskF) return false;
+        if (catF !== "ALL" && rec.category !== catF) return false;
+        if (typeF !== "ALL" && rec.input_type !== typeF) return false;
+        if (dateF && String(rec.created_date || rec.created_at || "") < dateF) return false;
+        return true;
+      });
+
+      const body = document.getElementById("history-body");
+      if (!filtered.length) {
+        body.innerHTML = `<div class="af-card"><div class="af-alert af-alert-info" style="margin-top:0;">No scan records match the selected filters.</div></div>`;
+        return;
+      }
+
+      const rowsHtml = filtered.map(rec => `
+        <tr>
+          <td class="af-tabular">${Number(rec.id)}</td>
+          <td class="af-tabular">${escHtml(rec.created_at)}</td>
+          <td>${escHtml(rec.input_type)}</td>
+          <td>${escHtml((STATUS_META[rec.risk_level] || {}).label || rec.risk_level)}</td>
+          <td class="af-tabular">${Number(rec.risk_score)}</td>
+          <td>${escHtml(rec.category_display)}</td>
+          <td class="af-tabular">${(Number(rec.confidence || 0) * 100).toFixed(1)}%</td>
+          <td>${escHtml(rec.masked_input)}</td>
+        </tr>`).join("");
+
+      const optsHtml = filtered.map(rec => `<option value="${Number(rec.id)}">#${Number(rec.id)} — ${escHtml(rec.category_display)}</option>`).join("");
+
+      body.innerHTML = `
+        <div class="af-card">
+          <div class="af-card-title">Saved Scans (${filtered.length})</div>
+          <div class="af-table-wrap">
+            <table class="af-table">
+              <thead>
+                <tr><th>ID</th><th>Timestamp</th><th>Type</th><th>Status</th><th>Score</th><th>Category</th><th>Confidence</th><th>Masked Input</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="af-grid-2" style="margin-top:1rem; align-items:end;">
+            <div>
+              <label class="af-widget-label" for="hist-del-id">Select Record ID to Delete</label>
+              <select id="hist-del-id">${optsHtml}</select>
+              <button type="button" class="af-btn" id="hist-del-btn" style="margin-top:0.65rem;">Delete Selected Record</button>
+            </div>
+            <div>
+              <label class="af-checkbox" style="min-height:auto; margin-bottom:0.65rem;">
+                <input type="checkbox" id="hist-confirm-clear" />
+                <span>Confirm clear all records</span>
+              </label>
+              <button type="button" class="af-btn" id="hist-clear-btn" disabled>Clear All History</button>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById("hist-del-btn").addEventListener("click", () => {
+        const delId = Number(document.getElementById("hist-del-id").value);
+        const remaining = loadHistoryRecords().filter(r => Number(r.id) !== delId);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(remaining));
+        renderHistoryPage();
+      });
+
+      const confirmBox = document.getElementById("hist-confirm-clear");
+      const clearBtn = document.getElementById("hist-clear-btn");
+      confirmBox.addEventListener("change", () => {
+        clearBtn.disabled = !confirmBox.checked;
+      });
+      clearBtn.addEventListener("click", () => {
+        localStorage.removeItem(HISTORY_KEY);
+        renderHistoryPage();
+      });
+    }
+
+    ["hist-risk", "hist-cat", "hist-type", "hist-date"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (currentPage === "History") renderHistoryPage();
+      });
+      document.getElementById(id).addEventListener("change", () => {
+        if (currentPage === "History") renderHistoryPage();
+      });
+    });
+
+    async function loadBenchmarks() {
+      if (benchmarksLoaded) return;
+      const box = document.getElementById("about-benchmarks");
+      try {
+        const resp = await fetch("/api/analyze?meta=1");
+        const data = await resp.json();
+        const comp = data.benchmarks;
+        if (!comp) {
+          box.innerHTML = '<div class="af-caption">Benchmark report unavailable.</div>';
+          return;
+        }
+        benchmarksLoaded = true;
+        const textRows = (comp.comparison_table || []).map(row => `
+          <tr>
+            <td>${escHtml(row.model)}</td>
+            <td class="af-tabular">${Number(row.test_accuracy).toFixed(4)}</td>
+            <td class="af-tabular">${Number(row.test_f1_macro).toFixed(4)}</td>
+            <td class="af-tabular">${Number(row.test_scam_recall).toFixed(4)}</td>
+            <td class="af-tabular">${Number(row.test_roc_auc).toFixed(4)}</td>
+            <td class="af-tabular">${Number(row.test_pr_auc).toFixed(4)}</td>
+          </tr>`).join("");
+
+        const urlInfo = comp.url_model || {};
+        const urlRows = Object.entries(urlInfo.candidates || {})
+          .filter(([, vals]) => vals && typeof vals === "object")
+          .map(([name, vals]) => `
+            <tr>
+              <td>${escHtml(name)}</td>
+              <td class="af-tabular">${Number(vals.val_f1).toFixed(4)}</td>
+              <td class="af-tabular">${Number(vals.test_accuracy).toFixed(4)}</td>
+              <td class="af-tabular">${Number(vals.test_f1).toFixed(4)}</td>
+              <td class="af-tabular">${Number(vals.test_recall_phishing).toFixed(4)}</td>
+              <td class="af-tabular">${Number(vals.test_roc_auc).toFixed(4)}</td>
+            </tr>`).join("");
+
+        box.innerHTML = `
+          <div class="af-alert af-alert-ok" style="margin-top:0;">Selected Text Classifier: ${escHtml(comp.best_text_model || "N/A")}</div>
+          ${comp.why_suitable ? `<p style="margin:0.75rem 0;">${escHtml(comp.why_suitable)}</p>` : ""}
+          <div class="af-table-wrap" style="margin-bottom:1rem;">
+            <table class="af-table">
+              <thead><tr><th>Model</th><th>Test Accuracy</th><th>Test Macro-F1</th><th>Scam Recall</th><th>ROC-AUC</th><th>PR-AUC</th></tr></thead>
+              <tbody>${textRows}</tbody>
+            </table>
+          </div>
+          ${urlRows ? `
+            <div class="af-alert af-alert-info" style="margin-bottom:0.75rem;">Selected Lexical URL Classifier: ${escHtml(urlInfo.best_url_model || "N/A")}</div>
+            <div class="af-table-wrap">
+              <table class="af-table">
+                <thead><tr><th>Model</th><th>Val F1</th><th>Test Accuracy</th><th>Test F1</th><th>Phishing Recall</th><th>ROC-AUC</th></tr></thead>
+                <tbody>${urlRows}</tbody>
+              </table>
+            </div>` : ""}`;
+      } catch (_) {
+        box.innerHTML = '<div class="af-caption">Unable to load benchmark report.</div>';
+      }
+    }
   </script>
 </body>
 </html>
